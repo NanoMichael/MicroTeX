@@ -222,7 +222,9 @@ sptr<Box> RowAtom::createBox(Env& env) {
     // 4. Check for ligatures and kerning
     float kern = 0.f;
     if (nextAtom != nullptr && curr->rightType() == AtomType::ordinary && curr->isChar()) {
-      curr->markAsTextSymbol();
+      if (nextAtom->isChar() && nextAtom->leftType() == AtomType::ordinary) {
+        curr->markAsTextSymbol();
+      }
       // initialize
       const auto& chr = c;
       const auto font = chr.fontId;
@@ -302,21 +304,9 @@ sptr<Box> RowAtom::createBox(Env& env) {
       }
     }
 
-    // 7. Add italic
+    // 7. Append atom's box and kerning to horizontal box
     curr->setPreviousAtom(_previousAtom);
     auto box = curr->createBox(env);
-    /* FIXME
-     * In most cases we don't care the italic corrections
-     * on math environment, although it is looks crappy
-    if (auto cb = dynamic_cast<CharBox*>(box.get());
-      cb != nullptr
-      && curr->isMathMode()
-      && nextAtom != nullptr
-      && nextAtom->isChar()) {
-      kern += cb->italic();
-    }*/
-
-    // 8. Append atom's box and kerning to horizontal box
     hbox->add(box);
     if (std::abs(kern) > PREC) hbox->add(StrutBox::create(kern));
 

@@ -69,6 +69,7 @@ public:
 class CharBox : public Box {
 private:
   Char _chr;
+  float _italic;
 
 public:
   CharBox() = delete;
@@ -78,10 +79,12 @@ public:
    * given Char-object.
    *
    * @param chr a Char-object containing the character's font information.
+   * @param italic the italic correction to add to the width of the character
    */
-  explicit CharBox(const Char& chr);
+  explicit CharBox(const Char& chr, float italic = 0.f);
 
-  inline float italic() const { return _chr.italic(); }
+  /** The italic correction that is part of the width */
+  inline float italic() const { return _italic; }
 
   void draw(Graphics2D& g2, float x, float y) override;
 

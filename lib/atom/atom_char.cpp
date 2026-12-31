@@ -8,6 +8,31 @@
 using namespace microtex;
 using namespace std;
 
+namespace {
+
+/**
+ * The italic correction that is part of the width of a math letter, see rule 17 in Appendix G
+ * of [The TeXBook]. Signs, digits and upright letters have none, and in a `\mathit` word only
+ * the last letter has it.
+ */
+float italicOf(const Char& chr, FontStyle style, bool isText) {
+  if (isText && style == FontStyle::it) return 0.f;
+  switch (style) {
+    case FontStyle::rm:
+    case FontStyle::bf:
+    case FontStyle::sf:
+    case FontStyle::sfbf:
+    case FontStyle::tt: return 0.f;
+    default: break;
+  }
+  // Letterlike Symbols and Mathematical Alphanumeric Symbols
+  const auto code = chr.mappedCode;
+  const bool isLetter = (code >= 0x2100 && code <= 0x214F) || (code >= 0x1D400 && code <= 0x1D7CB);
+  return isLetter ? chr.italic() : 0.f;
+}
+
+}  // namespace
+
 std::string FixedCharAtom::name() const {
   // TODO name?
   return "";
@@ -64,7 +89,7 @@ sptr<Box> SymbolAtom::createBox(Env& env) {
     box->_shift = (box->_height - box->_depth) / 2 - axis;
     return sptrOf<HBox>(box);
   } else {
-    return sptrOf<CharBox>(chr);
+    return sptrOf<CharBox>(chr, italicOf(chr, env.mathFontStyle(), isText()));
   }
 }
 
@@ -84,12 +109,14 @@ std::string CharAtom::name() const {
 
 sptr<Box> CharAtom::createBox(Env& env) {
   const auto& chr = getChar(env);
-  if (chr.isValid()) return sptrOf<CharBox>(chr);
   FontStyle fontStyle;
   if (_fontStyle != FontStyle::invalid) {
     fontStyle = _fontStyle;
   } else {
     fontStyle = _mathMode ? env.mathFontStyle() : env.textFontStyle();
+  }
+  if (chr.isValid()) {
+    return sptrOf<CharBox>(chr, _mathMode ? italicOf(chr, fontStyle, isText()) : 0.f);
   }
   return sptrOf<TextBox>(name(), fontStyle, Env::fixedTextSize() * env.scale());
 }

@@ -10,8 +10,8 @@
 using namespace std;
 using namespace microtex;
 
-CharBox::CharBox(const Char& chr) : _chr(chr) {
-  _width = chr.width();
+CharBox::CharBox(const Char& chr, float italic) : _chr(chr), _italic(italic) {
+  _width = chr.width() + italic;
   _height = chr.height();
   _depth = chr.depth();
 }
