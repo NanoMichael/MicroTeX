@@ -3,6 +3,7 @@
 #include "atom/atom.h"
 #include "atom/atom_basic.h"
 #include "atom/atom_delim.h"
+#include "atom/atom_fence.h"
 #include "atom/atom_font.h"
 #include "atom/atom_operator.h"
 #include "atom/atom_scripts.h"
@@ -35,6 +36,8 @@ static constexpr char SUB_SCRIPT = '_';
 static constexpr char SUPER_SCRIPT = '^';
 static constexpr char PRIME = '\'';
 static constexpr char BACKPRIME = '`';
+/** start of the group around an inflated environment, it is not a group in TeX */
+static constexpr char ENV_GROUP[] = "{\\makeatletter ";
 
 }  // namespace
 
@@ -544,6 +547,7 @@ sptr<Atom> Parser::getArgument() {
     return sptrOf<EmptyAtom>();
 
   if (ch == L_GROUP) {
+    const bool isEnv = _latex.compare(_pos, sizeof(ENV_GROUP) - 1, ENV_GROUP) == 0;
     _pos++;
     _group++;
 
@@ -556,6 +560,14 @@ sptr<Atom> Parser::getArgument() {
     parse();
     _formula = t;
     _arrayMode = arrayMode;
+
+    // check if \left...\right stands alone in the group
+    if (!isEnv) {
+      auto* row = dynamic_cast<RowAtom*>(f._root.get());
+      const auto atom = row != nullptr && row->size() == 1 ? row->get(0) : f._root;
+      auto* fenced = dynamic_cast<FencedAtom*>(atom.get());
+      if (fenced != nullptr) fenced->_isGroup = true;
+    }
 
     if (_formula->_root == nullptr) {
       auto rm = sptrOf<RowAtom>();
@@ -651,7 +663,7 @@ void Parser::inflateEnv(string& cmd, Args& args, int& pos) {
   vector<string> optargs;
   getOptsArgs(mac->argc - 1, 0, optargs);
   string grp = getGroup("\\begin{" + args[1] + "}", "\\end{" + args[1] + "}");
-  string expr = "{\\makeatletter \\" + args[1] + "@env";
+  string expr = string(ENV_GROUP) + "\\" + args[1] + "@env";
   for (int i = 1; i <= mac->argc - 1; i++) expr += "{" + optargs[i] + "}";
   expr += "{" + grp + "}\\makeatother}";
   _latex.replace(pos, _pos - pos, expr);
