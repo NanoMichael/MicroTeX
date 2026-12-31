@@ -43,7 +43,9 @@ StackResult StackAtom::createStack(Env& env) {
 
   auto delta = 0.f;
   if (auto cs = dynamic_cast<CharSymbol*>(_base.get()); cs != nullptr) {
-    delta = cs->getChar(env).italic();
+    // a letter has its italic correction in the width already
+    const auto cb = dynamic_cast<CharBox*>(b.get());
+    delta = cs->getChar(env).italic() - (cb == nullptr ? 0.f : cb->italic());
   } else if (auto pa = dynamic_cast<PlaceholderAtom*>(_base.get()); pa != nullptr) {
     delta = pa->italic();
   }

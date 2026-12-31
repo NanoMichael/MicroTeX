@@ -21,7 +21,7 @@ const map<c32, string> Formula::_charToSymbol{
   {'!', "exclam"},
   {'?', "question"},
   {'|', "vert"},
-  {':', "colon"},
+  {':', ":"},  // a relation, \colon is the punctuation
   {'=', "equal"},
   {'>', "greater"},
   {'<', "less"},

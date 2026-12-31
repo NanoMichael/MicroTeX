@@ -91,6 +91,18 @@ ScriptResult ScriptsAtom::createScripts(Env& env) {
     kernel = base = _base->createBox(env);
   }
 
+  // the width of a letter includes its italic correction, a subscript is placed without it
+  auto* letter = kernel.get();
+  // `{{f}}_1` is `f_1` in TeX, but its letter is in a box of the group
+  while (auto* group = dynamic_cast<HBox*>(letter)) {
+    if (group->size() != 1) break;
+    letter = group->_children[0].get();
+  }
+  auto italic = 0.f;
+  if (auto* cb = dynamic_cast<CharBox*>(letter); cb != nullptr && cb->italic() > PREC) {
+    italic = delta = cb->italic();
+  }
+
   const auto& math = env.mathConsts();
 
   auto u = 0.f, v = 0.f;
@@ -101,7 +113,7 @@ ScriptResult ScriptsAtom::createScripts(Env& env) {
 
   const auto compose = [&](const sptr<Box>& box, float extra = 0) -> ScriptResult {
     const auto scriptSpace = math.spaceAfterScript() * env.scale();
-    const auto kern = kernel->_width - base->_width + extra;
+    const auto kern = kernel->_width - base->_width + extra - (_onRight ? italic : 0.f);
     const auto widthReduce = isOperator && delta > PREC ? -delta : 0.f;
     return {base, box, scriptSpace, kern, widthReduce, delta};
   };
