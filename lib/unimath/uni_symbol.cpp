@@ -725,7 +725,7 @@ const Symbol _symbols[]{
   {0x003B7, ord,     "etaup"},
   {0x000F0, ord,     "eth"},
   {0x020AC, ord,     "euro"},
-  {0x00021, puc,     "exclam"},
+  {0x00021, cls,     "exclam"},
   {0x02203, ord,     "exi"},
   {0x02203, ord,     "exists"},
   {0x02252, rel,     "fallingdotseq"},
