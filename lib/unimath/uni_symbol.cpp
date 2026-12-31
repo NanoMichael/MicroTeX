@@ -25,6 +25,7 @@ const Symbol _symbols[]{
   {0x00024, ord,     "$"},
   {0x00025, ord,     "%"},
   {0x00026, ord,     "&"},
+  {0x0003A, rel,     ":"},
   {0x0223F, ord,     "AC"},
   {0x02370, ord,     "APLboxquestion"},
   {0x02353, ord,     "APLboxupcaret"},
